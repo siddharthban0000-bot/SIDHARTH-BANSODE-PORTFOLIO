@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sidharth Bansode | Electronics Installation Engineer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&family=Exo+2:wght@300;400;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --teal: #00f5c4;
+      --red: #ff4d4d;
+      --gold: #ffd700;
+      --bg: #080c10;
+      --bg2: #0d1117;
+      --bg3: #111920;
+      --text: #cce8e0;
+      --text-dim: #5a8070;
+      --border: rgba(0,245,196,0.15);
+      --glow: 0 0 20px rgba(0,245,196,0.3);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Exo 2', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── CUSTOM CURSOR ── */
+    #cursor {
+      position: fixed; width: 12px; height: 12px;
+      background: var(--teal); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: transform 0.1s, background 0.2s;
+      box-shadow: 0 0 10px var(--teal), 0 0 20px rgba(0,245,196,0.4);
+    }
+    #cursor-ring {
+      position: fixed; width: 36px; height: 36px;
+      border: 1.5px solid rgba(0,245,196,0.5); border-radius: 50%;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%,-50%);
+      transition: transform 0.12s ease, width 0.2s, height 0.2s, border-color 0.2s;
+    }
+    body.clicking #cursor { transform: translate(-50%,-50%) scale(0.5); background: var(--red); }
+    body.clicking #cursor-ring { width: 60px; height: 60px; border-color: var(--red); }
+    body.hovering #cursor-ring { width: 50px; height: 50px; border-color: var(--gold); }
+    body.hovering #cursor { background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+
+    /* ── RIPPLE ── */
+    .ripple {
+      position: fixed; border-radius: 50%;
+      background: rgba(0,245,196,0.18);
+      transform: scale(0); pointer-events: none; z-index: 9997;
+      animation: rippleOut 0.7s ease-out forwards;
+    }
+    @keyframes rippleOut {
+      to { transform: scale(1); opacity: 0; }
+    }
+
+    /* ── CLICK SPARKS ── */
+    .spark {
+      position: fixed; width: 4px; height: 4px;
+      border-radius: 50%; pointer-events: none; z-index: 9996;
+      animation: sparkFly 0.6s ease-out forwards;
+    }
+    @keyframes sparkFly {
+      0% { transform: translate(0,0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+    }
+
+    /* ── GRID OVERLAY ── */
+    .grid-overlay {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0,245,196,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,245,196,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* ── SCAN LINE ── */
+    .scan-line {
+      position: absolute; width: 100%; height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(0,245,196,0.4), transparent);
+      animation: scan 4s linear infinite; pointer-events: none; z-index: 2;
+    }
+    @keyframes scan { from { top: 0 } to { top: 100% } }
+
+    /* ── NAV ── */
+    #navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 3rem;
+      background: rgba(8,12,16,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      transition: padding 0.3s;
+    }
+    #navbar.scrolled { padding: 0.6rem 3rem; }
+    .nav-logo { font-family: 'Share Tech Mono', monospace; font-size: 1.4rem; color: var(--teal); letter-spacing: 3px; }
+    .blink { animation: blink 1s step-end infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .nav-links { list-style: none; display: flex; gap: 2rem; }
+    .nav-links a {
+      font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 0.85rem;
+      color: var(--text-dim); text-decoration: none; letter-spacing: 2px;
+      position: relative; transition: color 0.2s;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px;
+      background: var(--teal); transition: width 0.3s;
+    }
+    .nav-links a:hover { color: var(--teal); }
+    .nav-links a:hover::after { width: 100%; }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: none; }
+    .hamburger span { width: 24px; height: 2px; background: var(--teal); transition: 0.3s; }
+
+    /* ── SECTIONS ── */
+    section { position: relative; z-index: 1; }
+    .section { padding: 6rem 3rem; max-width: 1200px; margin: 0 auto; }
+    .section-header { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 3.5rem; }
+    .section-num { font-family: 'Share Tech Mono', monospace; font-size: 4rem; color: rgba(0,245,196,0.08); font-weight: 900; line-height: 1; }
+    .section-header h2 { font-family: 'Rajdhani', sans-serif; font-size: 2rem; font-weight: 700; letter-spacing: 4px; }
+    .accent { color: var(--teal); }
+    .header-line { flex: 1; height: 1px; background: linear-gradient(90deg, var(--teal), transparent); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh; display: flex; align-items: center;
+      padding: 0 3rem; overflow: hidden; position: relative;
+      background: radial-gradient(ellipse at 70% 50%, rgba(0,245,196,0.04) 0%, transparent 60%);
+    }
+    .hero-content { flex: 1; z-index: 2; }
+    .hero-tag { font-family: 'Share Tech Mono', monospace; font-size: 0.85rem; color: var(--teal); letter-spacing: 3px; margin-bottom: 1rem; opacity: 0.8; }
+    .hero-name { font-family: 'Exo 2', sans-serif; font-weight: 900; font-size: clamp(3rem, 8vw, 6rem); line-height: 1; margin-bottom: 1rem; }
+    .glitch { position: relative; display: inline-block; }
+    .glitch::before, .glitch::after {
+      content: attr(data-text); position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%; background: var(--bg);
+    }
+    .glitch::before { color: var(--red); animation: glitch1 3s infinite; clip-path: polygon(0 0,100% 0,100% 35%,0 35%); }
+    .glitch::after { color: var(--teal); animation: glitch2 3s infinite; clip-path: polygon(0 65%,100% 65%,100% 100%,0 100%); }
+    .glitch.accent::before { background: var(--bg); }
+    .glitch.accent::after { background: var(--bg); }
+    .glitch.accent { color: var(--teal); }
+    @keyframes glitch1 { 0%,95%,100%{transform:translate(0)} 96%{transform:translate(-3px,1px)} 98%{transform:translate(2px,-1px)} }
+    @keyframes glitch2 { 0%,95%,100%{transform:translate(0)} 96%{transform:translate(3px,-1px)} 98%{transform:translate(-2px,1px)} }
+    .hero-sub { font-family: 'Rajdhani', sans-serif; font-size: 1.1rem; color: var(--text-dim); letter-spacing: 2px; margin-bottom: 2rem; }
+    .hero-stats { display: flex; gap: 1.5rem; margin-bottom: 2.5rem; flex-wrap: wrap; }
+    .stat-box {
+      background: var(--bg2); border: 1px solid var(--border); padding: 1rem 1.5rem;
+      min-width: 100px; text-align: center; position: relative; overflow: hidden;
+      transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    }
+    .stat-box::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(0,245,196,0.05), transparent); }
+    .stat-box:hover { transform: translateY(-4px); border-color: var(--teal); box-shadow: var(--glow); }
+    .stat-num { font-family: 'Share Tech Mono', monospace; font-size: 2rem; color: var(--teal); }
+    .stat-label { font-family: 'Rajdhani', sans-serif; font-size: 0.7rem; letter-spacing: 3px; color: var(--text-dim); }
+    .cta-btn {
+      display: inline-flex; align-items: center; gap: 0.7rem;
+      font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 0.9rem; letter-spacing: 3px;
+      color: var(--bg); background: var(--teal); padding: 0.9rem 2rem;
+      text-decoration: none; position: relative; overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .cta-btn::before {
+      content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+      background: rgba(255,255,255,0.2); transition: left 0.4s;
+    }
+    .cta-btn:hover::before { left: 100%; }
+    .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,245,196,0.4); }
+    .arrow { transition: transform 0.3s; }
+    .cta-btn:hover .arrow { transform: translateX(5px); }
+    .hero-circuit { position: absolute; right: 5%; top: 50%; transform: translateY(-50%); opacity: 0.5; }
+    .circuit-svg { width: 350px; height: 350px; }
+    .pulse-dot { animation: pulseDot 2s ease-in-out infinite; }
+    @keyframes pulseDot { 0%,100%{r:3;opacity:0.6} 50%{r:6;opacity:1} }
+
+    /* ── ABOUT ── */
+    .about-section { padding-top: 5rem; }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+    .terminal-card { background: var(--bg2); border: 1px solid var(--border); overflow: hidden; }
+    .terminal-bar { background: #1a2030; padding: 0.7rem 1rem; display: flex; align-items: center; gap: 0.5rem; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+    .terminal-title { font-family: 'Share Tech Mono', monospace; font-size: 0.75rem; color: var(--text-dim); margin-left: 0.5rem; }
+    .terminal-body { padding: 1.5rem; font-family: 'Share Tech Mono', monospace; font-size: 0.82rem; line-height: 1.9; }
+    .cmd { color: var(--teal); }
+    .cmd-text { color: var(--gold); }
+    .output { color: var(--text); padding-left: 1rem; }
+    .blink-cursor { margin-top: 0.5rem; }
+    .cursor { animation: blink 1s step-end infinite; color: var(--teal); }
+    .about-info { display: flex; flex-direction: column; gap: 1.5rem; }
+    .info-block {
+      display: flex; gap: 1rem; align-items: flex-start;
+      background: var(--bg2); border: 1px solid var(--border); padding: 1.2rem;
+      transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+      position: relative; overflow: hidden;
+    }
+    .info-block::before {
+      content: ''; position: absolute; left: 0; top: 0; width: 3px; height: 0;
+      background: var(--teal); transition: height 0.3s;
+    }
+    .info-block:hover { transform: translateX(6px); border-color: var(--teal); box-shadow: var(--glow); }
+    .info-block:hover::before { height: 100%; }
+    .info-icon { font-size: 1.5rem; flex-shrink: 0; }
+    .info-block h3 { font-family: 'Rajdhani', sans-serif; font-size: 1rem; font-weight: 700; color: var(--teal); letter-spacing: 1px; margin-bottom: 0.3rem; }
+    .info-block p { font-size: 0.88rem; color: var(--text-dim); line-height: 1.6; }
+
+    /* ── SKILLS ── */
+    .skills-section { background: linear-gradient(180deg, transparent, rgba(0,245,196,0.02), transparent); }
+    .skills-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    .skill-card {
+      background: var(--bg2); border: 1px solid var(--border); padding: 1.5rem;
+      position: relative; overflow: hidden; cursor: none;
+      transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    }
+    .skill-card::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(0,245,196,0.05), transparent);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .skill-card:hover { transform: translateY(-5px); border-color: var(--teal); box-shadow: var(--glow); }
+    .skill-card:hover::after { opacity: 1; }
+    .skill-card.clicked { animation: cardPop 0.4s ease; }
+    @keyframes cardPop { 0%{transform:scale(1)} 50%{transform:scale(0.95)} 100%{transform:scale(1)} }
+    .skill-icon { font-size: 2rem; margin-bottom: 0.7rem; }
+    .skill-name { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 1rem; letter-spacing: 1px; margin-bottom: 0.7rem; }
+    .skill-bar-wrap { background: rgba(0,245,196,0.1); height: 4px; border-radius: 2px; overflow: hidden; margin-bottom: 0.4rem; }
+    .skill-bar { height: 100%; background: linear-gradient(90deg, var(--teal), #00b894); width: 0; border-radius: 2px; transition: width 1.5s cubic-bezier(0.19,1,0.22,1); }
+    .skill-pct { font-family: 'Share Tech Mono', monospace; font-size: 0.75rem; color: var(--teal); }
+
+    /* ── WORK EXPERIENCE ── */
+    .work-section { background: var(--bg2); }
+    .work-section .section { padding-top: 6rem; padding-bottom: 6rem; }
+    .work-timeline { position: relative; padding-left: 2rem; }
+    .work-timeline::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+      background: linear-gradient(180deg, var(--teal), rgba(0,245,196,0.1));
+    }
+    .work-item {
+      position: relative; margin-bottom: 3rem;
+      opacity: 0; transform: translateX(-30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .work-item.visible { opacity: 1; transform: translateX(0); }
+    .work-dot {
+      position: absolute; left: -2.5rem; top: 1.2rem;
+      width: 14px; height: 14px; border-radius: 50%;
+      background: var(--teal); border: 2px solid var(--bg);
+      box-shadow: 0 0 12px var(--teal);
+      animation: pulseDot 2s infinite;
+    }
+    .work-dot.old { background: var(--text-dim); box-shadow: none; animation: none; }
+    .work-card {
+      background: var(--bg); border: 1px solid var(--border); padding: 2rem;
+      margin-left: 1rem; position: relative; overflow: hidden;
+      transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    }
+    .work-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--teal), transparent);
+      transform: scaleX(0); transform-origin: left; transition: transform 0.4s;
+    }
+    .work-card:hover { transform: translateY(-3px); border-color: rgba(0,245,196,0.3); box-shadow: var(--glow); }
+    .work-card:hover::before { transform: scaleX(1); }
+    .work-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 0.6rem; }
+    .work-role { font-family: 'Rajdhani', sans-serif; font-size: 1.3rem; font-weight: 700; color: var(--teal); letter-spacing: 2px; }
+    .work-period {
+      font-family: 'Share Tech Mono', monospace; font-size: 0.75rem;
+      color: var(--bg); background: var(--teal); padding: 0.3rem 0.8rem; white-space: nowrap;
+    }
+    .work-company { font-family: 'Rajdhani', sans-serif; font-size: 1rem; font-weight: 600; color: var(--gold); letter-spacing: 1px; margin-bottom: 0.3rem; }
+    .work-location { font-family: 'Share Tech Mono', monospace; font-size: 0.75rem; color: var(--text-dim); margin-bottom: 1rem; }
+    .work-desc { font-size: 0.9rem; color: var(--text-dim); line-height: 1.7; margin-bottom: 1rem; }
+    .work-achievements { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; }
+    .work-achievements li { font-size: 0.875rem; color: var(--text); padding-left: 1.2rem; position: relative; }
+    .work-achievements li::before { content: '→'; position: absolute; left: 0; color: var(--teal); }
+    .work-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .work-tag {
+      font-family: 'Rajdhani', sans-serif; font-size: 0.75rem; font-weight: 600;
+      color: var(--teal); border: 1px solid rgba(0,245,196,0.3); padding: 0.25rem 0.6rem;
+      letter-spacing: 1px; transition: background 0.2s, color 0.2s;
+    }
+    .work-tag:hover { background: var(--teal); color: var(--bg); }
+
+    /* ── PROJECTS ── */
+    .projects-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    .project-card {
+      background: var(--bg2); border: 1px solid var(--border); padding: 1.8rem;
+      position: relative; overflow: hidden; cursor: none;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .project-card:hover { transform: translateY(-5px); }
+    .project-card.norris:hover { box-shadow: 0 8px 40px rgba(0,245,196,0.2); border-color: rgba(0,245,196,0.4); }
+    .project-card.vertiv:hover { box-shadow: 0 8px 40px rgba(255,77,77,0.2); border-color: rgba(255,77,77,0.4); }
+    .project-card.clicked { animation: cardPop 0.4s ease; }
+    .project-badge {
+      display: inline-block; font-family: 'Share Tech Mono', monospace; font-size: 0.65rem;
+      letter-spacing: 2px; color: var(--bg); background: var(--teal); padding: 0.2rem 0.6rem; margin-bottom: 0.7rem;
+    }
+    .vertiv-badge { background: var(--red) !important; }
+    .project-num { font-family: 'Share Tech Mono', monospace; font-size: 3rem; color: rgba(0,245,196,0.06); position: absolute; top: 1rem; right: 1.5rem; font-weight: 900; }
+    .project-card h3 { font-family: 'Rajdhani', sans-serif; font-size: 1.4rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .project-type { font-family: 'Share Tech Mono', monospace; font-size: 0.7rem; color: var(--text-dim); margin-bottom: 0.8rem; }
+    .project-desc { font-size: 0.88rem; color: var(--text-dim); line-height: 1.6; margin-bottom: 1rem; }
+    .project-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+    .project-tags span { font-size: 0.72rem; color: var(--teal); border: 1px solid rgba(0,245,196,0.2); padding: 0.2rem 0.5rem; font-family: 'Rajdhani', sans-serif; font-weight: 600; letter-spacing: 1px; }
+    .project-status { font-family: 'Share Tech Mono', monospace; font-size: 0.72rem; }
+    .project-status.complete { color: #27c93f; }
+
+    /* ── EDUCATION ── */
+    .edu-timeline { position: relative; padding-left: 2rem; }
+    .edu-timeline::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, var(--teal), transparent); }
+    .edu-item {
+      position: relative; margin-bottom: 2.5rem;
+      opacity: 0; transform: translateX(-20px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .edu-item.visible { opacity: 1; transform: translateX(0); }
+    .edu-dot { position: absolute; left: -2.4rem; top: 1rem; width: 12px; height: 12px; border-radius: 50%; background: var(--text-dim); border: 2px solid var(--bg); }
+    .accent-dot { background: var(--teal) !important; box-shadow: 0 0 12px var(--teal); }
+    .edu-card {
+      background: var(--bg2); border: 1px solid var(--border); padding: 1.5rem;
+      margin-left: 1rem; transition: transform 0.3s, border-color 0.3s;
+    }
+    .edu-card:hover { transform: translateX(6px); border-color: rgba(0,245,196,0.3); }
+    .highlight-card { border-color: rgba(0,245,196,0.3) !important; background: rgba(0,245,196,0.03) !important; }
+    .edu-year { font-family: 'Share Tech Mono', monospace; font-size: 0.7rem; color: var(--teal); margin-bottom: 0.3rem; }
+    .edu-card h3 { font-family: 'Rajdhani', sans-serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .edu-card p { font-size: 0.85rem; color: var(--text-dim); margin-bottom: 0.7rem; }
+    .edu-tag { display: inline-block; font-family: 'Rajdhani', sans-serif; font-size: 0.7rem; font-weight: 600; letter-spacing: 2px; color: var(--text-dim); border: 1px solid var(--border); padding: 0.2rem 0.6rem; }
+    .accent-tag { color: var(--teal) !important; border-color: rgba(0,245,196,0.4) !important; }
+
+    /* ── CONTACT ── */
+    .contact-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+    .contact-info h3 { font-family: 'Rajdhani', sans-serif; font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; }
+    .contact-info > p { font-size: 0.9rem; color: var(--text-dim); line-height: 1.7; margin-bottom: 2rem; }
+    .contact-item { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; font-size: 0.9rem; color: var(--text-dim); }
+    .contact-icon { font-size: 1.2rem; }
+    .contact-form { display: flex; flex-direction: column; gap: 1.2rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .form-group label { font-family: 'Share Tech Mono', monospace; font-size: 0.72rem; color: var(--teal); letter-spacing: 2px; }
+    .form-group input, .form-group textarea {
+      background: var(--bg2); border: 1px solid var(--border); color: var(--text);
+      padding: 0.8rem 1rem; font-family: 'Exo 2', sans-serif; font-size: 0.9rem;
+      outline: none; transition: border-color 0.3s, box-shadow 0.3s; resize: none;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--teal); box-shadow: 0 0 10px rgba(0,245,196,0.15); }
+    .submit-btn {
+      display: inline-flex; align-items: center; gap: 0.7rem;
+      font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 0.9rem; letter-spacing: 3px;
+      color: var(--bg); background: var(--teal); padding: 0.9rem 2rem; border: none; cursor: none;
+      position: relative; overflow: hidden; transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,245,196,0.4); }
+    .submit-btn.clicked { animation: cardPop 0.4s ease; }
+    .form-success { display: none; font-family: 'Share Tech Mono', monospace; font-size: 0.8rem; color: #27c93f; margin-top: 0.5rem; }
+    .form-success.show { display: block; animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ── FOOTER ── */
+    .footer { border-top: 1px solid var(--border); padding: 2.5rem 3rem; text-align: center; }
+    .footer-inner { max-width: 1200px; margin: 0 auto; }
+    .footer-logo { font-family: 'Share Tech Mono', monospace; font-size: 1.8rem; color: var(--teal); margin-bottom: 0.8rem; }
+    .footer p { font-size: 0.85rem; color: var(--text-dim); margin-bottom: 0.3rem; }
+    .footer-sub { font-family: 'Share Tech Mono', monospace; font-size: 0.7rem; }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── HOVER RIPPLE on cards ── */
+    .card-hover-ring {
+      position: absolute; border-radius: 50%;
+      background: rgba(0,245,196,0.06); pointer-events: none;
+      transform: scale(0) translate(-50%,-50%); transform-origin: top left;
+      transition: transform 0.5s ease, opacity 0.5s ease;
+      width: 300px; height: 300px;
+    }
+    .info-block:hover .card-hover-ring,
+    .project-card:hover .card-hover-ring,
+    .skill-card:hover .card-hover-ring { transform: scale(1) translate(-50%,-50%); opacity: 0; }
+
+    /* ── MOBILE ── */
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .about-grid { grid-template-columns: 1fr; }
+      .skills-grid { grid-template-columns: 1fr 1fr; }
+      .projects-grid { grid-template-columns: 1fr; }
+      .contact-wrap { grid-template-columns: 1fr; }
+      .hero-circuit { display: none; }
+      .section { padding: 4rem 1.5rem; }
+      .hero { padding: 6rem 1.5rem 3rem; }
+    }
+    @media (max-width: 600px) {
+      .skills-grid { grid-template-columns: 1fr; }
+      .work-header { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CURSOR -->
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- GRID OVERLAY -->
+  <div class="grid-overlay"></div>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <div class="nav-logo">SB<span class="blink">_</span></div>
+    <ul class="nav-links">
+      <li><a href="#home">HOME</a></li>
+      <li><a href="#about">ABOUT</a></li>
+      <li><a href="#experience">EXPERIENCE</a></li>
+      <li><a href="#skills">SKILLS</a></li>
+      <li><a href="#projects">PROJECTS</a></li>
+      <li><a href="#education">EDUCATION</a></li>
+      <li><a href="#contact">CONTACT</a></li>
+    </ul>
+    <div class="hamburger" id="hamburger">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="home" class="hero">
+    <div class="scan-line"></div>
+    <div class="hero-content">
+      <div class="hero-tag">// ELECTRONICS INSTALLATION ENGINEER</div>
+      <h1 class="hero-name">
+        <span class="glitch" data-text="SIDHARTH">SIDHARTH</span><br/>
+        <span class="glitch accent" data-text="BANSODE">BANSODE</span>
+      </h1>
+      <p class="hero-sub">Norris &amp; Vertiv Systems Specialist &nbsp;|&nbsp; Field Engineer &nbsp;|&nbsp; Problem Solver</p>
+      <div class="hero-stats">
+        <div class="stat-box">
+          <div class="stat-num" data-target="1.5">0</div>
+          <div class="stat-label">YRS EXP</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" data-target="5">0</div>
+          <div class="stat-label">SITES DONE</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" data-target="2">0</div>
+          <div class="stat-label">BRANDS</div>
+        </div>
+      </div>
+      <a href="#projects" class="cta-btn">VIEW WORK <span class="arrow">→</span></a>
+    </div>
+    <div class="hero-circuit">
+      <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" class="circuit-svg">
+        <g stroke="#00f5c4" stroke-width="1" fill="none" opacity="0.3">
+          <polyline points="50,200 100,200 100,100 200,100"/>
+          <polyline points="200,100 300,100 300,150"/>
+          <polyline points="300,150 350,150 350,250 300,250"/>
+          <polyline points="300,250 250,250 250,300 150,300"/>
+          <polyline points="150,300 150,350 100,350"/>
+          <polyline points="100,200 100,300 50,300"/>
+          <circle cx="100" cy="200" r="4" fill="#00f5c4"/>
+          <circle cx="200" cy="100" r="4" fill="#00f5c4"/>
+          <circle cx="300" cy="150" r="4" fill="#00f5c4"/>
+          <circle cx="300" cy="250" r="4" fill="#00f5c4"/>
+          <circle cx="150" cy="300" r="4" fill="#00f5c4"/>
+          <rect x="185" y="85" width="30" height="30" stroke="#00f5c4" fill="rgba(0,245,196,0.1)"/>
+          <rect x="285" y="135" width="30" height="30" stroke="#ff4d4d" fill="rgba(255,77,77,0.1)"/>
+          <polyline points="200,350 200,280 260,280 260,200 320,200 320,100 380,100"/>
+        </g>
+        <g fill="#00f5c4" opacity="0.6">
+          <circle cx="50" cy="200" r="3" class="pulse-dot"/>
+          <circle cx="380" cy="100" r="3" class="pulse-dot"/>
+          <circle cx="100" cy="350" r="3" class="pulse-dot"/>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="section about-section">
+      <div class="section-header reveal">
+        <span class="section-num">01</span>
+        <h2>ABOUT <span class="accent">ME</span></h2>
+        <div class="header-line"></div>
+      </div>
+      <div class="about-grid">
+        <div class="about-card terminal-card reveal">
+          <div class="terminal-bar">
+            <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+            <span class="terminal-title">profile.exe</span>
+          </div>
+          <div class="terminal-body">
+            <p><span class="cmd">$</span> <span class="cmd-text">whoami</span></p>
+            <p class="output">Sidharth Bansode — Field Electronics Engineer</p>
+            <br/>
+            <p><span class="cmd">$</span> <span class="cmd-text">cat about.txt</span></p>
+            <p class="output">I specialize in the installation and servicing of<br/>
+            industrial electronics systems. My work spans<br/>
+            Norris and Vertiv platforms — from planning to<br/>
+            full site commissioning.</p>
+            <br/>
+            <p><span class="cmd">$</span> <span class="cmd-text">cat strengths.txt</span></p>
+            <p class="output">→ Strong client communication<br/>
+            → Analytical problem solving<br/>
+            → On-site adaptability<br/>
+            → Hands-on technical execution</p>
+            <br/>
+            <p class="blink-cursor"><span class="cmd">$</span> <span class="cursor">█</span></p>
+          </div>
+        </div>
+        <div class="about-info">
+          <div class="info-block reveal">
+            <div class="info-icon">⚡</div>
+            <div>
+              <h3>Installation & Commissioning</h3>
+              <p>Expert in physical and electrical installation of Norris and Vertiv systems across healthcare and enterprise environments.</p>
+            </div>
+          </div>
+          <div class="info-block reveal">
+            <div class="info-icon">🔧</div>
+            <div>
+              <h3>Service & Maintenance</h3>
+              <p>Providing post-installation support and preventive maintenance for all commissioned sites.</p>
+            </div>
+          </div>
+          <div class="info-block reveal">
+            <div class="info-icon">💬</div>
+            <div>
+              <h3>Client Relations</h3>
+              <p>Clear, professional communication with clients throughout project lifecycle — from briefing to handover.</p>
+            </div>
+          </div>
+          <div class="info-block reveal">
+            <div class="info-icon">🧩</div>
+            <div>
+              <h3>Problem Solving</h3>
+              <p>Passionate about diagnosing and resolving technical challenges quickly and efficiently on-site.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK EXPERIENCE -->
+  <section id="experience" class="work-section">
+    <div class="section">
+      <div class="section-header reveal">
+        <span class="section-num">02</span>
+        <h2>WORK <span class="accent">EXPERIENCE</span></h2>
+        <div class="header-line"></div>
+      </div>
+
+      <div class="work-timeline">
+
+        <!-- Job 1 -->
+        <div class="work-item">
+          <div class="work-dot"></div>
+          <div class="work-card">
+            <div class="work-header">
+              <div class="work-role">ELECTRONICS INSTALLATION ENGINEER</div>
+              <div class="work-period">2023 — PRESENT</div>
+            </div>
+            <div class="work-company">Norris Electronics &amp; Vertiv</div>
+            <div class="work-location">📍 Maharashtra, India</div>
+            <p class="work-desc">
+              Responsible for end-to-end installation, commissioning, and servicing of industrial electronics systems across healthcare and enterprise sites. Managed multiple client projects simultaneously, ensuring on-time delivery and high-quality technical execution.
+            </p>
+            <ul class="work-achievements">
+              <li>Led full installation of Norris electronics systems at KIMS Thane &amp; KIMS Nashik hospitals</li>
+              <li>Completed 3 Vertiv site deployments with rack-level physical asset tracking</li>
+              <li>Conducted pre-installation site surveys, coordinated with project managers and clients</li>
+              <li>Performed post-installation testing, calibration, and system handover documentation</li>
+              <li>Delivered preventive maintenance and emergency service support across all commissioned sites</li>
+              <li>Maintained compliance with industry safety standards and electrical installation codes</li>
+            </ul>
+            <div class="work-tags">
+              <span class="work-tag">Norris Electronics</span>
+              <span class="work-tag">Vertiv Systems</span>
+              <span class="work-tag">Site Commissioning</span>
+              <span class="work-tag">Rack Installation</span>
+              <span class="work-tag">Asset Tracking</span>
+              <span class="work-tag">Healthcare</span>
+              <span class="work-tag">Enterprise</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Job 2 — earlier/internship -->
+        <div class="work-item">
+          <div class="work-dot old"></div>
+          <div class="work-card">
+            <div class="work-header">
+              <div class="work-role">ELECTRONICS TECHNICIAN TRAINEE</div>
+              <div class="work-period">2022 — 2023</div>
+            </div>
+            <div class="work-company">Industrial Training (ITI)</div>
+            <div class="work-location">📍 Maharashtra, India</div>
+            <p class="work-desc">
+              Completed hands-on industrial electronics training covering wiring, circuit testing, panel assembly, and fault diagnosis. Gained practical exposure to industrial-grade equipment used in real field environments.
+            </p>
+            <ul class="work-achievements">
+              <li>Trained in wiring, panel assembly, and circuit testing under expert supervision</li>
+              <li>Assisted senior engineers in installation and maintenance tasks</li>
+              <li>Developed foundational skills in reading technical drawings and schematics</li>
+              <li>Gained experience in safety protocols for high-voltage industrial environments</li>
+            </ul>
+            <div class="work-tags">
+              <span class="work-tag">Wiring</span>
+              <span class="work-tag">Panel Assembly</span>
+              <span class="work-tag">Fault Diagnosis</span>
+              <span class="work-tag">Industrial Safety</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills">
+    <div class="section skills-section">
+      <div class="section-header reveal">
+        <span class="section-num">03</span>
+        <h2>TECH <span class="accent">SKILLS</span></h2>
+        <div class="header-line"></div>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-card reveal" data-skill="Norris Electronics" data-level="90">
+          <div class="skill-icon">📡</div>
+          <div class="skill-name">Norris Electronics</div>
+          <div class="skill-bar-wrap"><div class="skill-bar" data-w="90"></div></div>
+          <div class="skill-pct">90%</div>
+        </div>
+        <div class="skill-card reveal" data-skill="Vertiv Systems" data-level="85">
+          <div class="skill-icon">🔌</div>
+          <div class="skill-name">Vertiv Systems</div>
+          <div class="skill-bar-wrap"><div class="skill-bar" data-w="85"></div></div>
+          <div class="skill-pct">85%</div>
+        </div>
+        <div class="skill-card reveal" data-skill="Rack Installation" data-level="88">
+          <div class="skill-icon">🗄️</div>
+          <div class="skill-name">Rack Installation</div>
+          <div class="skill-bar-wrap"><div class="skill-bar" data-w="88"></div></div>
+          <div class="skill-pct">88%</div>
+        </div>
+        <div class="skill-card reveal" data-skill="Asset Tracking" data-level="80">
+          <div class="skill-icon">📊</div>
+          <div class="skill-name">Physical Asset Tracking</div>
+          <div class="skill-bar-wrap"><div class="skill-bar" data-w="80"></div></div>
+          <div class="skill-pct">80%</div>
+        </div>
+        <div class="skill-card reveal" data-skill="Site Commissioning" data-level="87">
+          <div class="skill-icon">🏗️</div>
+          <div class="skill-name">Site Commissioning</div>
+          <div class="skill-bar-wrap"><div class="skill-bar" data-w="87"></div></div>
+          <div class="skill-pct">87%</div>
+        </div>
+        <div class="skill-card reveal" data-skill="Client Communication" data-level="92">
+          <div class="skill-icon">🤝</div>
+          <div class="skill-name">Client Communication</div>
+          <div class="skill-bar-wrap"><div class="skill-bar" data-w="92"></div></div>
+          <div class="skill-pct">92%</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="section projects-section">
+      <div class="section-header reveal">
+        <span class="section-num">04</span>
+        <h2>COMPLETED <span class="accent">PROJECTS</span></h2>
+        <div class="header-line"></div>
+      </div>
+      <div class="projects-grid">
+
+        <div class="project-card norris reveal">
+          <div class="project-badge">NORRIS</div>
+          <div class="project-num">01</div>
+          <h3>KIMS Thane</h3>
+          <p class="project-type">Electronics Installation &amp; Service</p>
+          <p class="project-desc">Full installation of Norris electronics system at KIMS Hospital, Thane. Handled end-to-end setup and service commissioning.</p>
+          <div class="project-tags">
+            <span>Installation</span><span>Service</span><span>Healthcare</span>
+          </div>
+          <div class="project-status complete">✓ COMPLETED</div>
+        </div>
+
+        <div class="project-card norris reveal">
+          <div class="project-badge">NORRIS</div>
+          <div class="project-num">02</div>
+          <h3>KIMS Nashik</h3>
+          <p class="project-type">Electronics Installation &amp; Service</p>
+          <p class="project-desc">Norris system installation at KIMS Hospital, Nashik. Successfully delivered and commissioned the full electronics setup.</p>
+          <div class="project-tags">
+            <span>Installation</span><span>Service</span><span>Healthcare</span>
+          </div>
+          <div class="project-status complete">✓ COMPLETED</div>
+        </div>
+
+        <div class="project-card vertiv reveal">
+          <div class="project-badge vertiv-badge">VERTIV</div>
+          <div class="project-num">03</div>
+          <h3>Vertiv — 3 Sites</h3>
+          <p class="project-type">Rack Level Physical Asset Tracking</p>
+          <p class="project-desc">Completed 3 site installations for Vertiv including full rack-level physical asset tracking system deployment and configuration.</p>
+          <div class="project-tags">
+            <span>Rack Install</span><span>Asset Tracking</span><span>Enterprise</span>
+          </div>
+          <div class="project-status complete">✓ COMPLETED</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section id="education">
+    <div class="section edu-section">
+      <div class="section-header reveal">
+        <span class="section-num">05</span>
+        <h2>EDUCATION &amp; <span class="accent">CREDENTIALS</span></h2>
+        <div class="header-line"></div>
+      </div>
+      <div class="edu-timeline">
+
+        <div class="edu-item">
+          <div class="edu-dot"></div>
+          <div class="edu-card">
+            <div class="edu-year">Foundation</div>
+            <h3>SSC — 10th Pass</h3>
+            <p>Maharashtra State Board</p>
+            <div class="edu-tag">Secondary Education</div>
+          </div>
+        </div>
+
+        <div class="edu-item">
+          <div class="edu-dot"></div>
+          <div class="edu-card">
+            <div class="edu-year">Vocational</div>
+            <h3>ITI Certification</h3>
+            <p>Industrial Training Institute</p>
+            <div class="edu-tag">Technical Trade</div>
+          </div>
+        </div>
+
+        <div class="edu-item">
+          <div class="edu-dot accent-dot"></div>
+          <div class="edu-card highlight-card">
+            <div class="edu-year">Diploma</div>
+            <h3>Diploma in Industrial Electronics</h3>
+            <p>Somaiya College, Mumbai</p>
+            <div class="edu-tag accent-tag">Core Qualification</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="section contact-section">
+      <div class="section-header reveal">
+        <span class="section-num">06</span>
+        <h2>GET IN <span class="accent">TOUCH</span></h2>
+        <div class="header-line"></div>
+      </div>
+      <div class="contact-wrap">
+        <div class="contact-info reveal">
+          <h3>Let's Work Together</h3>
+          <p>Available for Norris &amp; Vertiv installations, commissioning projects, and electronics service work across Maharashtra.</p>
+          <div class="contact-item">
+            <span class="contact-icon">📍</span>
+            <span>Maharashtra, India</span>
+          </div>
+          <div class="contact-item">
+            <span class="contact-icon">⚡</span>
+            <span>Norris &amp; Vertiv Specialist</span>
+          </div>
+          <div class="contact-item">
+            <span class="contact-icon">🕐</span>
+            <span>1.5 Years Field Experience</span>
+          </div>
+        </div>
+        <form class="contact-form reveal" id="contactForm">
+          <div class="form-group">
+            <label>NAME</label>
+            <input type="text" placeholder="Your Name" required />
+          </div>
+          <div class="form-group">
+            <label>EMAIL</label>
+            <input type="email" placeholder="your@email.com" required />
+          </div>
+          <div class="form-group">
+            <label>MESSAGE</label>
+            <textarea rows="4" placeholder="Project details..."></textarea>
+          </div>
+          <button type="submit" class="submit-btn">SEND MESSAGE <span>→</span></button>
+          <div class="form-success" id="formSuccess">✓ Message sent! I'll get back to you soon.</div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-logo">SB<span class="blink">_</span></div>
+      <p>Sidharth Bansode &copy; 2025 &nbsp;|&nbsp; Electronics Installation Engineer</p>
+      <p class="footer-sub">Norris &amp; Vertiv Systems &nbsp;·&nbsp; Maharashtra, India</p>
+    </div>
+  </footer>
+
+  <script>
+    // ── CUSTOM CURSOR ──
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursor-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    (function animCursor() {
+      rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18;
+      cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+      requestAnimationFrame(animCursor);
+    })();
+    document.querySelectorAll('a, button, .skill-card, .project-card, .info-block, .stat-box, .work-card').forEach(el => {
+      el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+      el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+    });
+
+    // ── CLICK RIPPLE + SPARKS ──
+    document.addEventListener('mousedown', e => {
+      document.body.classList.add('clicking');
+      spawnRipple(e.clientX, e.clientY);
+      spawnSparks(e.clientX, e.clientY);
+    });
+    document.addEventListener('mouseup', () => document.body.classList.remove('clicking'));
+
+    function spawnRipple(x, y) {
+      const r = document.createElement('div');
+      r.className = 'ripple';
+      const size = 120;
+      r.style.cssText = `left:${x - size/2}px;top:${y - size/2}px;width:${size}px;height:${size}px;`;
+      document.body.appendChild(r);
+      setTimeout(() => r.remove(), 700);
+    }
+
+    const SPARK_COLORS = ['#00f5c4','#ff4d4d','#ffd700','#ffffff'];
+    function spawnSparks(x, y) {
+      for (let i = 0; i < 8; i++) {
+        const s = document.createElement('div');
+        s.className = 'spark';
+        const angle = (i / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.8;
+        const dist = 30 + Math.random() * 50;
+        const tx = Math.cos(angle) * dist;
+        const ty = Math.sin(angle) * dist;
+        s.style.cssText = `left:${x}px;top:${y}px;background:${SPARK_COLORS[i % SPARK_COLORS.length]};--tx:${tx}px;--ty:${ty}px;`;
+        document.body.appendChild(s);
+        setTimeout(() => s.remove(), 600);
+      }
+    }
+
+    // ── CLICK ANIMATION on cards ──
+    document.querySelectorAll('.skill-card, .project-card, .submit-btn').forEach(el => {
+      el.addEventListener('click', () => {
+        el.classList.remove('clicked');
+        void el.offsetWidth;
+        el.classList.add('clicked');
+        setTimeout(() => el.classList.remove('clicked'), 400);
+      });
+    });
+
+    // ── NAV SCROLL ──
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // ── SCROLL REVEAL ──
+    const revealObs = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); revealObs.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal, .edu-item, .work-item').forEach(el => revealObs.observe(el));
+
+    // ── SKILL BARS ──
+    const barObs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.querySelectorAll('.skill-bar').forEach(bar => {
+            bar.style.width = bar.dataset.w + '%';
+          });
+          barObs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.3 });
+    document.querySelectorAll('.skills-grid').forEach(el => barObs.observe(el));
+
+    // ── COUNTER ANIMATION ──
+    const counterObs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.querySelectorAll('.stat-num').forEach(el => {
+            const target = parseFloat(el.dataset.target);
+            const isDecimal = target % 1 !== 0;
+            let start = 0; const duration = 1500; const step = 16;
+            const inc = target / (duration / step);
+            const timer = setInterval(() => {
+              start += inc;
+              if (start >= target) { start = target; clearInterval(timer); }
+              el.textContent = isDecimal ? start.toFixed(1) : Math.floor(start);
+            }, step);
+          });
+          counterObs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('.hero-stats').forEach(el => counterObs.observe(el));
+
+    // ── CONTACT FORM ──
+    document.getElementById('contactForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const btn = this.querySelector('.submit-btn');
+      btn.textContent = 'SENDING...';
+      setTimeout(() => {
+        btn.textContent = '✓ SENT';
+        document.getElementById('formSuccess').classList.add('show');
+        setTimeout(() => { btn.innerHTML = 'SEND MESSAGE <span>→</span>'; }, 3000);
+      }, 1200);
+    });
+
+    // ── HAMBURGER ──
+    document.getElementById('hamburger').addEventListener('click', () => {
+      const links = document.querySelector('.nav-links');
+      links.style.display = links.style.display === 'flex' ? 'none' : 'flex';
+      links.style.flexDirection = 'column';
+      links.style.position = 'absolute';
+      links.style.top = '60px'; links.style.left = '0'; links.style.right = '0';
+      links.style.background = 'rgba(8,12,16,0.97)';
+      links.style.padding = '1.5rem 2rem';
+    });
+  </script>
+</body>
+</html><script src="https://unpkg.com/@studio-freight/lenis"></script>
